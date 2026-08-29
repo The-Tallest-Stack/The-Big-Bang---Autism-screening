@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stardew Carnival - Autism Assessment Support Dashboard</title>
+  <link rel="stylesheet" href="css/admin.css" />
+</head>
+<body>
+
+  <!-- ADMIN AUTHENTICATION GATE (SECURITY GATEWAY) -->
+  <div id="adminLoginGate" class="admin-modal" style="display: flex;">
+    <div class="admin-modal-content" style="max-width: 460px; text-align: center; margin: auto;">
+      <h2 style="font-family: var(--font-retro); font-size: 14px; color: #78350f; border-bottom: 2px dashed #b45309; padding-bottom: 10px; margin-bottom: 14px;">🔐 CLINICIAN & ADMIN LOGIN</h2>
+      <div style="font-size: 13px; line-height: 1.4; color: #3d271d; margin-bottom: 16px;">
+        Authentication required to access participant records, autism likelihood analytics & clinical telemetry.
+      </div>
+      
+      <div style="display: flex; flex-direction: column; gap: 12px; margin: 16px 0; text-align: left;">
+        <div>
+          <label style="font-size: 11px; font-weight: 700; display: block; margin-bottom: 4px; color: #451a03;">Username:</label>
+          <input type="text" id="gateUsername" class="search-input" style="width: 100%; min-width: 0;" value="admin" />
+        </div>
+        <div>
+          <label style="font-size: 11px; font-weight: 700; display: block; margin-bottom: 4px; color: #451a03;">Password:</label>
+          <input type="password" id="gatePassword" class="search-input" style="width: 100%; min-width: 0;" value="carnival123" />
+        </div>
+        <div id="gateError" style="font-size: 11px; font-weight: 700; color: #dc2626; display: none;">Invalid credentials.</div>
+        <div style="font-size: 11px; color: #78350f; background: #fef3c7; padding: 6px 10px; border-radius: 6px; border: 1px solid #fde68a;">
+          Default Clinician Login: <b>admin / carnival123</b>
+        </div>
+      </div>
+
+      <div style="display: flex; justify-content: center; gap: 10px; margin-top: 18px;">
+        <a href="index.html" class="btn-admin" style="text-decoration: none; background: #4338ca; border-color: #6366f1;">🎮 Back to Game</a>
+        <button class="btn-admin" style="background: #16a34a; border-color: #22c55e;" onclick="AdminDashboard.loginAdmin()">🔓 Log In to Dashboard</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROTECTED MAIN ADMIN DASHBOARD CONTENT -->
+  <div id="mainAdminContent" style="display: none;">
+
+    <!-- Header -->
+    <header class="admin-header">
+      <h1 class="admin-title">📊 CLINICIAN & HEALTH WORKER DASHBOARD 🎡</h1>
+      <div class="admin-subtitle">Objective Multi-Domain Motor, Sensory & Cognitive Pre-Screening Telemetry</div>
+    </header>
+
+    <!-- Pre-Screening Disclaimer with Live Pulse Indicator -->
+    <div class="disclaimer-banner">
+      <div>
+        <span class="badge-status badge-eval" style="margin-right: 6px;">CLINICAL PRE-SCREENING</span>
+        Captures fine-grained visual-motor latency, perseveration / set-shifting, and executive planning metrics during natural play. <b>Diagnostic Support Only — Does not replace formal clinical diagnosis.</b>
+      </div>
+
+      <div class="live-indicator">
+        <div class="live-dot"></div>
+        <span>LIVE FEED (2.5s)</span>
+      </div>
+    </div>
+
+    <!-- Main Container -->
+    <div class="dashboard-container">
+      
+      <!-- Top Action Toolbar -->
+      <div class="toolbar">
+        <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+          <a href="index.html" class="btn-admin" style="background:#4338ca; border-color:#6366f1;">🎮 Return to Game</a>
+          <input type="text" id="searchParticipantInput" class="search-input" placeholder="🔍 Search by participant name, ID, gender, or status..." />
+        </div>
+
+        <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+          <button class="btn-admin" style="background:#4f46e5; border-color:#818cf8;" onclick="AdminDashboard.openQuickReportSelector()">📄 Generate Student Report</button>
+          <button class="btn-admin" onclick="AdminDashboard.fetchMetrics()">🔄 Refresh</button>
+          <button class="btn-admin" style="background:#16a34a; border-color:#22c55e;" onclick="AdminDashboard.exportCSV()">📥 Export All (CSV)</button>
+          <button class="btn-admin" style="background:#dc2626; border-color:#ef4444;" onclick="AdminDashboard.logoutAdmin()">🚪 Log Out</button>
+        </div>
+      </div>
+
+      <!-- Quick Filter Pills for Status -->
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; flex-wrap: wrap; gap: 10px;">
+        <div class="filter-group">
+          <span style="font-size: 11px; font-weight: 700; color: #fbbf24; text-transform: uppercase; margin-right: 4px;">Status Filter:</span>
+          <button id="filterBtn_all" class="filter-btn active" onclick="AdminDashboard.setStatusFilter('all')">All Participants</button>
+          <button id="filterBtn_eval" class="filter-btn" onclick="AdminDashboard.setStatusFilter('eval')">🚨 Further Eval Recommended</button>
+          <button id="filterBtn_monitor" class="filter-btn" onclick="AdminDashboard.setStatusFilter('monitor')">⚠️ Monitor & Reassess</button>
+          <button id="filterBtn_typical" class="filter-btn" onclick="AdminDashboard.setStatusFilter('typical')">✓ Typical Range</button>
+        </div>
+        <div id="filterCountIndicator" style="font-size: 12px; color: #cbd5e1; font-weight: 600;">
+          Showing all records
+        </div>
+      </div>
+
+      <!-- KPI Summary Cards (5 Tasks) -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-title">TOTAL PARTICIPANTS</div>
+          <div class="kpi-value" id="kpiTotal">0</div>
+          <div class="kpi-sub">Active Students</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-title">GAME 1: DARTS</div>
+          <div class="kpi-value" id="kpiDarts" style="color:#0284c7;">0</div>
+          <div class="kpi-sub">Motor Coordination & RT</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-title">GAME 2: SWITCH</div>
+          <div class="kpi-value" id="kpiSwitch" style="color:#9333ea;">0</div>
+          <div class="kpi-sub">Flexibility & DCCS Set-Shift</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-title">GAME 3: HANOI</div>
+          <div class="kpi-value" id="kpiHanoi" style="color:#16a34a;">0</div>
+          <div class="kpi-sub">Planning & Working Memory</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-title">GAME 4: SIMON</div>
+          <div class="kpi-value" id="kpiSimon" style="color:#e11d48;">0</div>
+          <div class="kpi-sub">Inhibition & Motor Imitation</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-title">GAME 5: WCST</div>
+          <div class="kpi-value" id="kpiAlien" style="color:#0891b2;">0</div>
+          <div class="kpi-sub">Wisconsin Card Sorting Test</div>
+        </div>
+      </div>
+
+      <!-- Tab Navigation Bar -->
+      <div class="tab-nav">
+        <button id="tabBtn_all" class="tab-btn active" onclick="AdminDashboard.setTab('all')">📋 View All 5 Tables</button>
+        <button id="tabBtn_participants" class="tab-btn" onclick="AdminDashboard.setTab('participants')">👥 Participants Overview <span class="tab-badge" id="badgeCount_participants">0</span></button>
+        <button id="tabBtn_darts" class="tab-btn" onclick="AdminDashboard.setTab('darts')">🎯 Table 1: Darts (Motor) <span class="tab-badge" id="badgeCount_darts">0</span></button>
+        <button id="tabBtn_switch" class="tab-btn" onclick="AdminDashboard.setTab('switch')">🔄 Table 2: Switch (Flexibility) <span class="tab-badge" id="badgeCount_switch">0</span></button>
+        <button id="tabBtn_hanoi" class="tab-btn" onclick="AdminDashboard.setTab('hanoi')">🏛️ Table 3: Hanoi (Planning) <span class="tab-badge" id="badgeCount_hanoi">0</span></button>
+        <button id="tabBtn_simon" class="tab-btn" onclick="AdminDashboard.setTab('simon')">🪞 Table 4: Simon Says (Inhibition) <span class="tab-badge" id="badgeCount_simon">0</span></button>
+        <button id="tabBtn_alien" class="tab-btn" onclick="AdminDashboard.setTab('alien')">🛸 Table 5: Wisconsin Card Sorting Test (WCST) <span class="tab-badge" id="badgeCount_alien">0</span></button>
+      </div>
+
+      <!-- SECTION: ACTIVE PARTICIPANTS OVERVIEW -->
+      <div id="section_participants">
+        <div class="table-section-title">
+          <span>👥 ACTIVE PARTICIPANTS & PRE-SCREENING STATUS</span>
+          <span class="table-count-tag" id="tagCount_participants">0 Students</span>
+        </div>
+        <div class="table-responsive">
+          <table class="assessment-table">
+            <thead>
+              <tr>
+                <th>PARTICIPANT</th>
+                <th>AGE / GENDER</th>
+                <th>TABLET GLYPHS</th>
+                <th>GAMES PLAYED</th>
+                <th>MOTOR SCORE</th>
+                <th>FLEXIBILITY</th>
+                <th>PLANNING</th>
+                <th>PRE-SCREENING STATUS</th>
+                <th style="text-align: center;">CLINICAL REPORT</th>
+              </tr>
+            </thead>
+            <tbody id="participantsTableBody">
+              <tr><td colspan="9" style="text-align:center; padding: 20px; color:#64748b;">Loading participants...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- SECTION: TABLE 1 - DART SHOOTING -->
+      <div id="section_darts">
+        <div class="table-section-title">
+          <span>🎯 TABLE 1: DART SHOOTING (MOTOR COORDINATION & REACTION TIME)</span>
+          <span class="table-count-tag" id="tagCount_darts">0 Records</span>
+        </div>
+        <div class="table-responsive">
+          <table class="assessment-table">
+            <thead>
+              <tr>
+                <th>TRIAL & PLAYER</th>
+                <th>AGE / GENDER</th>
+                <th>REACTION TIME</th>
+                <th>AIM LATENCY</th>
+                <th>HITS / MISSES</th>
+                <th>ACCURACY (%)</th>
+                <th>SCORE</th>
+                <th>TIMESTAMP</th>
+              </tr>
+            </thead>
+            <tbody id="dartsTableBody">
+              <tr><td colspan="8" style="text-align:center; padding: 20px; color:#64748b;">Loading dart telemetry...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- SECTION: TABLE 2 - SHAPE & COLOR TASK SWITCH -->
+      <div id="section_switch">
+        <div class="table-section-title">
+          <span>🔄 TABLE 2: SHAPE-TO-COLOR TASK SWITCHING (COGNITIVE FLEXIBILITY & PERSEVERATION)</span>
+          <span class="table-count-tag" id="tagCount_switch">0 Records</span>
+        </div>
+        <div class="table-responsive">
+          <table class="assessment-table">
+            <thead>
+              <tr>
+                <th>TRIAL & PLAYER</th>
+                <th>AGE / GENDER</th>
+                <th>PRE-SWITCH ACC</th>
+                <th>POST-SWITCH ACC</th>
+                <th>PERSEVERATION ERRORS</th>
+                <th>SWITCH LATENCY</th>
+                <th>TIMESTAMP</th>
+              </tr>
+            </thead>
+            <tbody id="switchTableBody">
+              <tr><td colspan="7" style="text-align:center; padding: 20px; color:#64748b;">Loading task switch telemetry...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- SECTION: TABLE 3 - TOWER OF HANOI -->
+      <div id="section_hanoi">
+        <div class="table-section-title">
+          <span>🏛️ TABLE 3: TOWER OF HANOI (EXECUTIVE PLANNING & PROBLEM SOLVING)</span>
+          <span class="table-count-tag" id="tagCount_hanoi">0 Records</span>
+        </div>
+        <div class="table-responsive">
+          <table class="assessment-table">
+            <thead>
+              <tr>
+                <th>TRIAL & PLAYER</th>
+                <th>AGE / GENDER</th>
+                <th>MOVES (OPTIMAL: 7)</th>
+                <th>EXTRA MOVES</th>
+                <th>PLANNING LATENCY</th>
+                <th>INVALID ATTEMPTS</th>
+                <th>STATUS</th>
+                <th>TIMESTAMP</th>
+              </tr>
+            </thead>
+            <tbody id="hanoiTableBody">
+              <tr><td colspan="8" style="text-align:center; padding: 20px; color:#64748b;">Loading Hanoi telemetry...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- SECTION: TABLE 4 - SIMON SAYS MIRROR MANOR -->
+      <div id="section_simon">
+        <div class="table-section-title">
+          <span>🪞 TABLE 4: SIMON SAYS (MOTOR IMITATION & INHIBITORY CONTROL SWITCH)</span>
+          <span class="table-count-tag" id="tagCount_simon">0 Records</span>
+        </div>
+        <div class="table-responsive">
+          <table class="assessment-table">
+            <thead>
+              <tr>
+                <th>TRIAL & PLAYER</th>
+                <th>AGE / GENDER</th>
+                <th>NORMAL ACCURACY</th>
+                <th>EVIL (INHIBITION) ACC</th>
+                <th>NORMAL RT</th>
+                <th>INHIBITION RT</th>
+                <th>PERSEVERATION ERRORS</th>
+                <th>TIMESTAMP</th>
+              </tr>
+            </thead>
+            <tbody id="simonTableBody">
+              <tr><td colspan="8" style="text-align:center; padding: 20px; color:#64748b;">Loading Simon Says telemetry...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- SECTION: TABLE 5 - WISCONSIN CARD SORTING TEST (WCST) -->
+      <div id="section_alien">
+        <div class="table-section-title">
+          <span>🛸 TABLE 5: WISCONSIN CARD SORTING TEST (WCST) — MULTIDIMENSIONAL SET-SHIFTING</span>
+          <span class="table-count-tag" id="tagCount_alien">0 Records</span>
+        </div>
+        <div class="table-responsive">
+          <table class="assessment-table">
+            <thead>
+              <tr>
+                <th>TRIAL & PLAYER</th>
+                <th>AGE / GENDER</th>
+                <th>FINAL SCORE</th>
+                <th>SHIFTS COMPLETED</th>
+                <th>AVG SHIFT LATENCY</th>
+                <th>RULE DISCOVERY TIME</th>
+                <th>TIMESTAMP</th>
+              </tr>
+            </thead>
+            <tbody id="alienTableBody">
+              <tr><td colspan="7" style="text-align:center; padding: 20px; color:#64748b;">Loading WCST telemetry...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- =================================================================
+       CLINICAL STUDENT REPORT MODAL (AUTISM LIKELIHOOD & DOMAIN BREAKDOWN)
+       ================================================================= -->
+  <div id="studentReportModal" class="admin-modal" style="display: none;" onclick="if (event.target === this) AdminDashboard.closeStudentReport()">
+    <div class="report-modal-content">
+      
+      <!-- Top Right Corner Close Button (Always visible) -->
+      <button class="modal-corner-close no-print" onclick="AdminDashboard.closeStudentReport()" title="Close Report (Esc)">✕</button>
+
+      <!-- Report Header -->
+      <div class="report-header">
+        <div>
+          <div class="report-title-badge">Clinical Pre-Screening Document</div>
+          <h2 class="report-heading" id="repStudentName">Student Clinical Assessment Profile</h2>
+          <div style="font-size: 13px; color: #64748b; margin-top: 2px;">
+            Objective Multi-Biome Behavioral Play Telemetry & Autism Likelihood Index
+          </div>
+        </div>
+
+        <div class="no-print" style="display: flex; gap: 8px; align-items: center;">
+          <button class="btn-admin" style="background:#16a34a; border-color:#22c55e;" onclick="AdminDashboard.printReport()">🖨️ Print / Save PDF</button>
+          <button class="btn-admin" style="background:#3b82f6; border-color:#60a5fa;" onclick="AdminDashboard.exportReportJSON()">📥 Export JSON</button>
+          <button class="btn-admin" style="background:#dc2626; border-color:#ef4444;" onclick="AdminDashboard.closeStudentReport()">✕ Close</button>
+        </div>
+      </div>
+
+      <!-- Student Metadata Card -->
+      <div class="report-meta-grid" id="repMetaGrid">
+        <div class="report-meta-item">
+          <div class="report-meta-label">Participant ID</div>
+          <div class="report-meta-val" id="repMetaId">#000</div>
+        </div>
+        <div class="report-meta-item">
+          <div class="report-meta-label">Age & Gender</div>
+          <div class="report-meta-val" id="repMetaAgeGender">8 yrs / Boy</div>
+        </div>
+        <div class="report-meta-item">
+          <div class="report-meta-label">Battery Completion</div>
+          <div class="report-meta-val" id="repMetaBattery">5 of 5 Tasks (100%)</div>
+        </div>
+        <div class="report-meta-item">
+          <div class="report-meta-label">Tokens Collected</div>
+          <div class="report-meta-val" id="repMetaTokens" style="color:#d97706;">0/5 Glyphs</div>
+        </div>
+        <div class="report-meta-item">
+          <div class="report-meta-label">Report Date</div>
+          <div class="report-meta-val" id="repMetaDate">2026-08-29</div>
+        </div>
+      </div>
+
+      <!-- Hero Autism Likelihood & Risk Index Card -->
+      <div class="likelihood-hero-card" id="repLikelihoodHero" style="background: #f0fdf4; border-color: #86efac;">
+        <div class="likelihood-circle" id="repLikelihoodCircle" style="background: #16a34a;">
+          <div class="likelihood-num" id="repLikelihoodNum">12%</div>
+          <div class="likelihood-sub">Likelihood</div>
+        </div>
+        <div class="likelihood-info">
+          <div class="likelihood-category-badge" id="repLikelihoodBadge" style="background: #dcfce7; color: #166534;">
+            Typical Developmental Range
+          </div>
+          <div class="likelihood-desc" id="repLikelihoodDesc">
+            Objective performance across motor timing, cognitive set-shifting, and executive planning falls within the age-normative typical range.
+          </div>
+          <div style="font-size: 11px; font-weight: 700; color: #64748b; margin-top: 8px;" id="repConfidenceNote">
+            Confidence: High (5 of 5 Tasks Completed)
+          </div>
+        </div>
+      </div>
+
+      <!-- Multi-Domain Behavioral Progress Bars -->
+      <h3 style="font-size: 15px; font-weight: 800; color: #1e293b; margin: 20px 0 12px 0;">
+        📊 Multi-Domain Behavioral Analysis & Marker Risk
+      </h3>
+      <div id="repDomainsList">
+        <!-- Injected via JavaScript -->
+      </div>
+
+      <!-- Behavioral Flags & Detected Issues -->
+      <h3 style="font-size: 15px; font-weight: 800; color: #1e293b; margin: 24px 0 10px 0;">
+        ⚠️ Identified Behavioral Phenotypes & Clinical Flags
+      </h3>
+      <div class="flags-grid" id="repFlagsGrid">
+        <!-- Injected via JavaScript -->
+      </div>
+
+      <!-- Strengths & Concerns Grid -->
+      <div class="two-col-grid">
+        <div class="info-card">
+          <div class="info-card-title" style="color:#16a34a;">
+            <span>✓</span> Observed Strengths & Intact Mechanisms
+          </div>
+          <ul class="custom-list" id="repStrengthsList">
+            <li>High visual-motor precision and aim stability</li>
+          </ul>
+        </div>
+        <div class="info-card">
+          <div class="info-card-title" style="color:#dc2626;">
+            <span>⚠</span> Areas of Concern & Atypical Latency
+          </div>
+          <ul class="custom-list" id="repConcernsList">
+            <li>Minor switch cost delay during dimensional rule shifts</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Clinical Evidence & Recommendations -->
+      <div class="info-card" style="margin-bottom: 20px;">
+        <div class="info-card-title" style="color:#4f46e5;">
+          <span>📋</span> Clinical Recommendations & Actionable Next Steps
+        </div>
+        <ul class="custom-list" id="repRecommendationsList">
+          <li>Conduct periodic developmental follow-up in naturalistic play settings.</li>
+        </ul>
+      </div>
+
+      <!-- Clinical Synthesis Narrative -->
+      <div class="info-card" style="background:#f1f5f9; border-left: 4px solid #4f46e5; margin-bottom: 20px;">
+        <div class="info-card-title" style="color:#334155;">
+          <span>📝</span> Automated Clinical Narrative Synthesis
+        </div>
+        <div id="repNarrativeText" style="font-size: 12px; line-height: 1.6; color: #334155;">
+          Loading narrative...
+        </div>
+      </div>
+
+      <!-- Bottom Action Footer Bar (Easy closing without scrolling up) -->
+      <div class="report-footer-actions no-print">
+        <button class="btn-admin" style="background:#16a34a; border-color:#22c55e;" onclick="AdminDashboard.printReport()">🖨️ Print / Save PDF</button>
+        <button class="btn-admin" style="background:#3b82f6; border-color:#60a5fa;" onclick="AdminDashboard.exportReportJSON()">📥 Export JSON</button>
+        <button class="btn-admin" style="background:#dc2626; border-color:#ef4444;" onclick="AdminDashboard.closeStudentReport()">✕ Close Report</button>
+      </div>
+
+      <div style="font-size: 10px; color: #94a3b8; text-align: center; margin-top: 16px; border-top: 1px dashed #e2e8f0; padding-top: 10px;">
+        Stardew Carnival & Spaceship Multi-Biome Assessment Engine • Telemetry Pre-Screening Protocol v2.5
+      </div>
+
+    </div>
+  </div>
+
+  <!-- QUICK STUDENT SELECTOR MODAL (FROM TOOLBAR) -->
+  <div id="quickSelectorModal" class="admin-modal" style="display: none;" onclick="if (event.target === this) AdminDashboard.closeQuickReportSelector()">
+    <div class="admin-modal-content" style="max-width: 440px; text-align: center; position: relative;">
+      <button class="modal-corner-close no-print" onclick="AdminDashboard.closeQuickReportSelector()" title="Close">✕</button>
+      <h3 style="font-size: 15px; font-weight: 800; color: #78350f; margin-bottom: 12px; margin-top: 6px;">📄 Generate Clinical Report</h3>
+      <p style="font-size: 12px; color: #451a03; margin-bottom: 16px;">
+        Select an active participant to generate a comprehensive autism likelihood profile & domain breakdown report.
+      </p>
+
+      <select id="quickStudentSelect" class="search-input" style="width: 100%; min-width: 0; margin-bottom: 18px; padding: 10px; font-size: 13px;">
+        <option value="">-- Choose Participant --</option>
+      </select>
+
+      <div style="display: flex; justify-content: center; gap: 10px;">
+        <button class="btn-admin" style="background:#64748b; border-color:#94a3b8;" onclick="AdminDashboard.closeQuickReportSelector()">Cancel</button>
+        <button class="btn-admin" style="background:#4f46e5; border-color:#818cf8;" onclick="AdminDashboard.confirmQuickReportSelect()">Open Report</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/admin.js"></script>
+</body>
+</html>

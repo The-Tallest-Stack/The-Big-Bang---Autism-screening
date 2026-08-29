@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stardew Carnival & Cosmic Space - Autism Pre-Assessment Platform</title>
+  <link rel="stylesheet" href="css/style.css" />
+
+  <!-- Preload Core Game Engines & Telemetry Pipeline -->
+  <script src="js/audio.js"></script>
+  <script src="js/telemetry.js"></script>
+  <script src="js/sprites.js"></script>
+  <script src="js/ferrisWheel.js"></script>
+  <script src="js/player.js"></script>
+  <script src="js/world.js"></script>
+  <script src="js/minigames.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/main.js"></script>
+</head>
+<body>
+
+  <!-- ========================================== -->
+  <!-- 1. FULL-SCREEN PROFESSIONAL MAIN MENU -->
+  <!-- ========================================== -->
+  <div id="mainMenuScreen" class="main-menu-screen">
+    <div class="menu-frame">
+      <h1 class="menu-title">🎡 STARDEW CARNIVAL 🎪</h1>
+      <div class="menu-subtitle">Autism Pre-Assessment Support & Interactive Play Platform</div>
+
+      <div class="menu-buttons-list">
+        <!-- 1. Play directly into game -->
+        <button class="menu-btn menu-btn-primary" onclick="handleMenuPlay()">
+          <span>▶️</span> <span>PLAY (ENTER FAIRGROUNDS)</span>
+        </button>
+
+        <!-- 2. Inspect Golden Tablet -->
+        <button class="menu-btn" style="background:#b45309; border-color:#fbbf24;" onclick="MiniGames.openTabletModal()">
+          <span>📜</span> <span>INSPECT GOLDEN TABLET (<span id="menuTabletCount">0/5</span>)</span>
+        </button>
+
+        <!-- 3. Check Player Stats -->
+        <button class="menu-btn" onclick="openPlayerStatsModal()">
+          <span>📊</span> <span>CHECK STATS (CARNIVAL PASSPORT)</span>
+        </button>
+
+        <!-- 4. Edit Participant Profile -->
+        <button class="menu-btn" onclick="openParticipantModal()">
+          <span>👤</span> <span>PARTICIPANT PROFILE (<span id="menuPlayerName">Aarav</span>)</span>
+        </button>
+
+        <!-- 5. Login as Admin / Clinician Portal -->
+        <button class="menu-btn menu-btn-admin" onclick="openAdminLoginModal()">
+          <span>🔐</span> <span>LOGIN AS ADMIN (CLINICIAN PORTAL)</span>
+        </button>
+
+        <!-- 6. Music Toggle -->
+        <button class="menu-btn" id="menuMusicBtn" onclick="toggleMusic()">
+          <span id="menuMusicIcon">🎵</span> <span id="menuMusicText">TOGGLE MUSIC (ON)</span>
+        </button>
+      </div>
+
+      <div class="menu-footer">
+        ★ Inspired by India's START Project • Observational Pre-Screening Support ★
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- 2. FULLSCREEN RESPONSIVE GAMEPLAY CANVAS VIEWPORT -->
+  <!-- ========================================== -->
+  <div id="gameplayContainer" class="fullscreen-viewport" style="display: none;">
+    
+    <!-- Top Floating Sleek HUD -->
+    <div class="hud-floating-bar">
+      <!-- Player Profile & Tokens -->
+      <div class="hud-item">
+        <button class="hud-btn" id="playerProfileBtn" onclick="openParticipantModal()">👤 <span id="playerNameDisplay">Aarav (Age 8)</span></button>
+        <div class="token-badge">
+          <span class="star-icon">★</span>
+          <span id="tokenCountDisplay">50</span>
+          <span>Tokens</span>
+        </div>
+        <!-- Golden Tablet Inspector Button -->
+        <button class="hud-btn" style="background:#b45309; border-color:#fbbf24; color:#fef08a;" onclick="MiniGames.openTabletModal()">
+          <span>📜 Tablet:</span> <b id="hudTabletCount">0/5</b>
+        </button>
+      </div>
+
+      <!-- Real-time Day/Night Clock / Biome Indicator -->
+      <div class="hud-item">
+        <div id="stardewClockDisplay" class="stardew-clock-widget">
+          <span>📅 Fall, Mon. 16</span>
+          <span>☀️ 8:00 AM</span>
+        </div>
+      </div>
+
+      <!-- Controls: Stats, Audio & Return to Menu -->
+      <div class="hud-item">
+        <button class="hud-btn" style="background:#0284c7;" onclick="openPlayerStatsModal()">📊 Stats</button>
+        <button class="hud-btn" id="musicToggleBtn" onclick="toggleMusic()">🎵 Music: ON</button>
+        <button class="hud-btn" id="soundToggleBtn" onclick="toggleMute()">🔊 Sound</button>
+        <button class="hud-btn" style="background:#b91c1c; border-color:#ef4444;" onclick="returnToMainMenu()">🚪 Menu</button>
+      </div>
+    </div>
+
+    <!-- Fullscreen Canvas -->
+    <canvas id="gameCanvas" width="960" height="540"></canvas>
+    <div id="interactionTooltip" class="interaction-tooltip"></div>
+    <div id="toastContainer" class="toast-container"></div>
+
+    <!-- Bottom Controls Guide -->
+    <div class="bottom-controls-bar">
+      <div><span class="control-key">A</span> / <span class="control-key">D</span> Move</div>
+      <div><span class="control-key">W</span> / <span class="control-key">Space</span> Jump</div>
+      <div><span class="control-key">S</span> + <span class="control-key">Jump</span> Drop Down</div>
+      <div><span class="control-key">Shift</span> Sprint</div>
+      <div><span class="control-key">E</span> Interact / Play</div>
+      <div><span class="control-key">F</span> Fireworks</div>
+    </div>
+
+  </div>
+
+  <!-- ========================================== -->
+  <!-- 3. MODALS & DIALOGS (Z-INDEX: 500) -->
+  <!-- ========================================== -->
+
+  <!-- 2x3 ANCIENT EGYPTIAN GOLDEN TABLET MODAL -->
+  <div id="tabletModal" class="modal-overlay" style="display: none;">
+    <div class="modal-dialog tablet-dialog">
+      <button class="modal-close-btn" onclick="closeAllModals()">✕</button>
+      
+      <div class="tablet-arch-header">
+        <div class="tablet-sun-rays">☀️ ☥ ☀️</div>
+        <h2 style="font-size: 16px; color:#fef08a; letter-spacing:2px;">SACRED GOLDEN TABLET</h2>
+        <div id="tabletTokenCount" style="font-family:'VT323', monospace; font-size:22px; color:#ffd700;">0 / 5 TOKENS INSERTED</div>
+      </div>
+
+      <!-- 5 Golden Glyph Sockets Grid -->
+      <div id="tabletSlotsGrid" class="tablet-grid-2x3"></div>
+
+      <div class="tablet-footer-isis">
+        𓇋𓏏𓈖 • Wing of Isis Protection • "Make sure to fill 'em all!" • 𓇋𓏏𓈖
+      </div>
+
+      <button class="action-btn" style="background:#16a34a; margin-top:12px;" onclick="closeAllModals()">✓ Close Tablet</button>
+    </div>
+  </div>
+
+  <!-- OPENING QUEST MODAL (ELDER KHONSU) -->
+  <div id="questModal" class="modal-overlay" style="display: none;">
+    <div class="modal-dialog" style="max-width: 540px;">
+      <button class="modal-close-btn" onclick="closeAllModals()">✕</button>
+      <h2 class="modal-title">📜 ELDER KHONSU'S DISCOVERY</h2>
+      
+      <div style="display: flex; gap: 16px; align-items: center; text-align: left; margin: 14px 0;">
+        <div style="font-size: 48px; background:#fde68a; border:3px solid #78350f; border-radius:8px; padding:10px;">👳‍♂️</div>
+        <div style="font-family:'VT323', monospace; font-size: 22px; line-height: 1.35; color:#3d271d;">
+          "Halt, young explorer! Take this sacred <b>Golden Egyptian Tablet</b>! Five cosmic glyph tokens are scattered across the biomes. <b>Make sure to fill 'em all!</b> Solve the carnival mysteries and travel to outer space!"
+        </div>
+      </div>
+
+      <div style="display: flex; justify-content: center; gap: 12px;">
+        <button class="action-btn" style="background:#f59e0b; color:#1e1005; font-weight:bold;" onclick="closeAllModals(); MiniGames.openTabletModal();">📜 Inspect Tablet (2x3)</button>
+        <button class="action-btn" style="background:#16a34a;" onclick="closeAllModals()">🎮 Begin Journey</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ALIEN EXTERIOR DOCKING WELCOME MODAL -->
+  <div id="alienWelcomeModal" class="modal-overlay" style="display: none;">
+    <div class="modal-dialog" style="max-width: 580px; background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); border: 4px solid #00f0ff; box-shadow: 0 0 35px rgba(0, 240, 255, 0.5); color: #e2e8f0;">
+      <button class="modal-close-btn" onclick="closeAllModals()">✕</button>
+      <div style="font-size: 13px; color: #00f0ff; letter-spacing: 2px; font-weight: bold; margin-bottom: 8px;">🛸 EXTERIOR AIRLOCK • ALIEN MOTHERSHIP</div>
+      
+      <div style="display: flex; gap: 16px; align-items: center; text-align: left; margin: 16px 0;">
+        <div style="font-size: 48px; background: #022c3e; border: 3px solid #00f0ff; border-radius: 12px; padding: 12px; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 15px rgba(0, 240, 255, 0.4);">👽</div>
+        <div style="font-family: 'VT323', monospace; font-size: 23px; line-height: 1.35; color: #e0f2fe;">
+          "Greetings, Earth traveler! I am <b>Captain Zylar</b> of the Galactic Explorer Fleet! Our hyperdrive mineral coils are scrambled and we are stuck in Earth orbit. <b>Enter our Mothership</b> and help us calibrate the <b>Alien Artifact Organizer</b>!"
+        </div>
+      </div>
+
+      <div style="display: flex; justify-content: center; gap: 14px; margin-top: 14px;">
+        <button class="action-btn" style="background: #00f0ff; color: #0f172a; font-weight: bold; font-size: 12px; padding: 12px 24px; box-shadow: 0 0 15px rgba(0, 240, 255, 0.6);" onclick="enterSpaceshipInterior()">🚀 ENTER MOTHERSHIP INTERIOR</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- GAME 5: SORTING PROTOCOL MANUAL MODAL (EXACT FROM SPECIFICATION) -->
+  <div id="alienProtocolManualModal" class="modal-overlay" style="display: none;">
+    <div class="modal-dialog" style="max-width: 650px; background: #0d111a; border: 2px solid #1f293d; color: #cbd5e1; text-align: left; padding: 26px 30px; box-shadow: 0 0 35px rgba(0, 240, 255, 0.25); border-radius: 8px;">
+      <button class="modal-close-btn" onclick="closeAllModals()">✕</button>
+      
+      <h2 style="font-size: 16px; color: #00f0ff; letter-spacing: 2px; font-weight: bold; margin-bottom: 18px; border: none; padding: 0;">
+        SORTING PROTOCOL MANUAL
+      </h2>
+
+      <div style="font-family: 'Courier New', Courier, monospace; font-size: 13.5px; line-height: 1.55; color: #94a3b8; margin-bottom: 22px;">
+        <p style="margin-bottom: 14px; color: #cbd5e1;">
+          Welcome, Operator. Dethread alien minerals into one of three destination chutes:
+        </p>
+
+        <p style="margin-bottom: 10px;">
+          <b style="color: #f8fafc;">• Mineral Attributes:</b><br>
+          &nbsp;&nbsp;1. <i>Glow</i> (Color: Magenta, Cyan, Amber)<br>
+          &nbsp;&nbsp;2. <i>Rune Type</i> (Shape: ᚠ, ᛟ, ᛝ)
+        </p>
+
+        <p style="margin-bottom: 10px;">
+          <b style="color: #f8fafc;">• Rule Shifts:</b> Every <b style="color: #f8fafc;">3 consecutive correct sorts</b>, the active sorting dimension shifts (e.g., Color ↔ Shape).
+        </p>
+
+        <p style="margin-bottom: 10px;">
+          <b style="color: #f8fafc;">• Scoring:</b> Earn <b style="color: #f8fafc;">+100 pts</b> per correct deposit + bonus speed points.
+        </p>
+
+        <p style="margin-bottom: 16px;">
+          <b style="color: #f8fafc;">• Goal:</b> Complete <b style="color: #f8fafc;">3 total rule shifts</b> to finish the diagnostic run.
+        </p>
+      </div>
+
+      <button class="action-btn" style="width: 100%; background: #00f0ff; color: #000000; font-family: 'Press Start 2P', monospace; font-size: 11px; font-weight: bold; padding: 13px; border: none; border-radius: 4px; cursor: pointer; box-shadow: 0 0 15px rgba(0, 240, 255, 0.4);" onclick="MiniGames.acknowledgeAlienManual()">
+        ACKNOWLEDGE & RESUME
+      </button>
+    </div>
+  </div>
+
+  <!-- GAME 5: ALIEN ARTIFACT ORGANIZER MODAL (SPACESHIP DCCS SORTER) -->
+  <div id="alienArtifactModal" class="modal-overlay" style="display: none;">
+    <div class="modal-dialog" style="max-width: 780px; background:#151a23; border-color:#00f0ff; color:#e2e8f0;">
+      <button class="modal-close-btn" onclick="closeAllModals()">✕</button>
+      
+      <div class="alien-terminal-container">
+        <!-- Terminal Header -->
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+          <span style="font-size: 13px; letter-spacing: 2px; color: #00f0ff; font-weight: bold;">🛸 ALIEN ARTIFACT ORGANIZER (GAME 5)</span>
+          <span style="font-size: 10px; color:#ffd700;">Fix Spaceship Hyperdrive</span>
+        </div>
+
+        <!-- Cognitive Metrics HUD -->
+        <div class="alien-hud-grid">
+          <div class="alien-hud-item">
+            <div class="alien-hud-label">Score</div>
+            <div class="alien-hud-value" id="alien-score-display" style="color:#ffd700;">0</div>
+          </div>
+          <div class="alien-hud-item">
+            <div class="alien-hud-label">Streak</div>
+            <div class="alien-hud-value" id="alien-streak-display">0 / 3</div>
+          </div>
+          <div class="alien-hud-item">
+            <div class="alien-hud-label">Shifts Left</div>
+            <div class="alien-hud-value" id="alien-shifts-display">3</div>
+          </div>
+          <div class="alien-hud-item">
+            <div class="alien-hud-label">Shift Latency</div>
+            <div class="alien-hud-value" id="alien-latency-display">-- ms</div>
+          </div>
+          <div class="alien-hud-item">
+            <div class="alien-hud-label">Discovery Time</div>
+            <div class="alien-hud-value" id="alien-discovery-display">-- ms</div>
+          </div>
+        </div>
+
+        <!-- Drop Chutes (Target Prototypes) -->
+        <div class="alien-chutes-grid">
+          <div class="alien-chute-box" onclick="MiniGames.handleAlienSort(0)">
+            <span style="font-size: 8px; color: #7a889b; margin-bottom: 8px;">CHUTE ALPHA</span>
+            <div class="alien-artifact-item glow-magenta">ᚠ</div>
+          </div>
+          <div class="alien-chute-box" onclick="MiniGames.handleAlienSort(1)">
+            <span style="font-size: 8px; color: #7a889b; margin-bottom: 8px;">CHUTE BETA</span>
+            <div class="alien-artifact-item glow-cyan">ᛟ</div>
+          </div>
+          <div class="alien-chute-box" onclick="MiniGames.handleAlienSort(2)">
+            <span style="font-size: 8px; color: #7a889b; margin-bottom: 8px;">CHUTE GAMMA</span>
+            <div class="alien-artifact-item glow-amber">ᛝ</div>
+          </div>
+        </div>
+
+        <!-- Active Artifact Scanner -->
+        <div class="alien-scanner-box">
+          <div style="font-size: 9px; letter-spacing: 2px; color:#7a889b; margin-bottom: 6px;">SCANNER CHAMBER: CLICK MATCHING DESTINATION CHUTE</div>
+          <div id="alien-current-artifact-slot"></div>
+        </div>
+
+        <!-- Feedback Terminal -->
+        <div class="alien-terminal-log" id="alien-terminal-log">
+          SELECT A TARGET CHUTE TO COMMENCE PROTOCOL ANALYSIS...
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GAME 6: FISH SCHOOL - MONSTER INFILTRATION (OCEAN BIOME FLANKER SEARCH) -->
+  <div id="monsterModal" class="modal-overlay" style="display: none;">
+    <div class="modal-dialog monster-dialog" style="max-width: 780px; position: relative;">
+      <button class="modal-close-btn" onclick="closeAllModals()">✕</button>
+
+      <!-- Intro View -->
+      <div id="monsterIntroView" style="text-align: center; padding: 10px;">
+        <h2 style="font-size: 16px; color: #6fe3c8; letter-spacing: 2px; margin-bottom: 6px;">🐟 MONSTER HUNTER: FISH SCHOOL 👾 (GAME 6)</h2>
+        <div style="font-size: 11px; color: #7fa6b0; margin-bottom: 16px;">BIKINI BOTTOM INVASION DEFENSE — UNMASK DISGUISED MONSTERS [Win Token 3 (Sacred Scarab)]</div>
+
+        <div style="text-align: left; background: #0f2e3a; border: 2px solid #1c4a5a; border-radius: 8px; padding: 14px 18px; margin-bottom: 18px; font-size: 12px; line-height: 1.7; color: #dceef2;">
+          • A school of fish drifts into the lagoon, all disguised and swimming in the same direction — except <b>one</b>.<br>
+          • The <b style="color:#ff6e4e;">fish swimming the WRONG WAY is a disguised monster</b>!<br>
+          • <b style="color:#f2c14e;">Tap/Click the odd fish</b> to unmask and slay the monster! Be careful not to click harmless innocent fish!<br>
+          • Complete all <b>10 trials</b> to win <b>Token 3 (Sacred Scarab)</b> for your Golden Tablet!
+        </div>
+
+        <button class="action-btn" style="background: #ff6e4e; color: #1a0a05; font-size: 13px; font-weight: bold; padding: 12px 28px; box-shadow: 0 4px 0 #b8502f;" onclick="MiniGames.startMonsterGameFlow()">
+          HUNT MONSTERS ▸ START
+        </button>
+      </div>
+
+      <!-- Game Running View -->
+      <div id="monsterGameView" style="display: none; width: 100%;">
+        <!-- HUD Header -->
+        <div style="display: flex; justify-content: space-between; align-items: baseline; padding: 8px 12px; border-bottom: 1px solid #1c4a5a; margin-bottom: 12px; font-size: 11px;">
+          <div><span style="color:#7fa6b0;">MONSTER:</span> <b id="monsterHudTrial" style="color:#6fe3c8; font-size: 14px;">0 / 10</b></div>
+          <div><span style="color:#7fa6b0;">STREAK:</span> <b id="monsterHudStreak" style="color:#f2c14e; font-size: 14px;">0</b></div>
+          <div><span style="color:#7fa6b0;">ACCURACY:</span> <b id="monsterHudAcc" style="color:#6fe3c8; font-size: 14px;">--</b></div>
+          <div><span style="color:#7fa6b0;">SCORE:</span> <b id="monsterHudScore" style="color:#ffd700; font-size: 14px;">0 ★</b></div>
+        </div>
+
+        <!-- Tank / School of Fish Area -->
+        <div id="monsterTank" style="position: relative; width: 100%; min-height: 240px; background: rgba(11, 37, 48, 0.6); border: 2px solid #1c4a5a; border-radius: 8px; overflow: hidden; display: flex; align-items: center; justify-content: center; padding: 12px;">
+          <div id="monsterFlash" style="position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.1s;"></div>
+          <div id="monsterSchool" style="display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 10px 14px; width: 100%; height: 100%; transition: opacity 0.15s;"></div>
+        </div>
+
+        <div style="text-align: center; font-size: 10px; color: #7fa6b0; margin-top: 10px; letter-spacing: 1px;">
+          Find the <b style="color:#f2c14e;">fish swimming the WRONG WAY</b> to unmask and slay the disguised monster!
+        </div>
+      </div>
+
+      <!-- Results View -->
+      <div id="monsterResultsView" style="display: none; text-align: center; padding: 12px;">
+        <h2 style="font-size: 16px; color: #6fe3c8; margin-bottom: 4px;">🎉 HUNT COMPLETE — MONSTERS ELIMINATED!</h2>
+        <div style="font-size: 11px; color: #7fa6b0; margin-bottom: 16px;">10 Monster Infiltrations Engaged • Token 3 Unlocked</div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; text-align: left;">
+          <div style="background: #0f2e3a; border: 1px solid #1c4a5a; border-radius: 8px; padding: 10px 14px;">
+            <div style="font-size: 9px; color: #7fa6b0; text-transform: uppercase;">Mean Reaction Time</div>
+            <div id="monsterResMeanRt" style="font-size: 20px; color: #f2c14e; font-weight: bold; margin: 4px 0;">-- ms</div>
+          </div>
+          <div style="background: #0f2e3a; border: 1px solid #1c4a5a; border-radius: 8px; padding: 10px 14px;">
+            <div style="font-size: 9px; color: #7fa6b0; text-transform: uppercase;">Fastest Slay</div>
+            <div id="monsterResFastest" style="font-size: 20px; color: #6fe3c8; font-weight: bold; margin: 4px 0;">-- ms</div>
+          </div>
+          <div style="background: #0f2e3a; border: 1px solid #1c4a5a; border-radius: 8px; padding: 10px 14px;">
+            <div style="font-size: 9px; color: #7fa6b0; text-transform: uppercase;">Accuracy</div>
+            <div id="monsterResAcc" style="font-size: 20px; color: #22c55e; font-weight: bold; margin: 4px 0;">-- %</div>
+          </div>
+          <div style="background: #0f2e3a; border: 1px solid #1c4a5a; border-radius: 8px; padding: 10px 14px;">
+            <div style="font-size: 9px; color: #7fa6b0; text-transform: uppercase;">Impulsive Commission Errors</div>
+            <div id="monsterResErrors" style="font-size: 20px; color: #ff5c5c; font-weight: bold; margin: 4px 0;">-- %</div>
+          </div>
+        </div>
+
+        <div id="monsterInterpText" style="text-align: left; background: #0f2e3a; border: 1px solid #1c4a5a; border-radius: 8px; padding: 12px 16px; margin-bottom: 18px; font-size: 11px; line-height: 1.6; color: #dceef2;"></div>
+
+        <button class="action-btn" style="background: #16a34a; font-size: 12px; font-weight: bold; padding: 12px 24px;" onclick="MiniGames.finishMonsterGame()">
+          📜 CLAIM TOKEN 3 (SACRED SCARAB) & RESUME
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- GAME 7: NETHER VOLCANO PATTERN RECALL (WORKING MEMORY & SPATIAL RECALL) -->
+  <div id="volcanoModal" class="modal-overlay" style="display: none;">
+    <div id="volcanoViewport" class="modal-dialog volcano-dialog" style="max-width: 680px; position: relative;">
+      <button class="modal-close-btn" onclick="closeAllModals()">✕</button>
+
+      <!-- Intro View -->
+      <div id="volcanoIntroView" style="text-align: center; padding: 10px;">
+        <h2 style="font-size: 15px; color: #ffcc00; text-shadow: 2px 2px 0px #ff2a00, 4px 4px 0px #000; margin-bottom: 8px;">
+          🌋 STOP THE VOLCANO FROM ERUPTING! 💥
+        </h2>
+        <div style="font-size: 10px; color: #d1b4a3; margin-bottom: 16px;">NETHER MAGMA PATTERN RECALL • 5 ROUNDS SURVIVAL [Win Token 4 (Celestial Ibis)]</div>
+
+        <div style="text-align: left; background: #1e120c; border: 3px solid #54311d; border-radius: 8px; padding: 14px 18px; margin-bottom: 18px; font-size: 11px; line-height: 1.8; color: #ffffff;">
+          • Memorize the <b style="color:#ffcc00;">glowing magma grid pattern</b> before it vanishes.<br>
+          • Redo the pattern accurately to <b>cool down the lava pressure (-20%)</b>.<br>
+          • <b style="color:#ff2a00;">Wrong tiles increase lava (+25%)</b>! If pressure reaches 100%... <b>THE VOLCANO ERUPTS!</b><br>
+          • Clear all <b>5 rounds</b> to pacify the volcano and win <b>Token 4 (Celestial Ibis)</b>!
+        </div>
+
+        <button class="action-btn" style="background: #ff2a00; color: #ffffff; border: 3px solid #ffffff; font-size: 12px; font-weight: bold; padding: 12px 26px; box-shadow: 4px 4px 0px #000;" onclick="MiniGames.startVolcanoGameFlow()">
+          🔥 START SURVIVAL ▸ BEGIN
+        </button>
+      </div>
+
+      <!-- Game Running View -->
+      <div id="volcanoGameView" style="display: none; width: 100%;">
+        <!-- Header -->
+        <div style="display: flex; justify-content: space-between; align-items: center; background: #1e120c; border: 3px solid #54311d; padding: 10px 14px; margin-bottom: 10px;">
+          <div style="font-size: 11px; color: #ffcc00; text-shadow: 1px 1px 0px #ff2a00;">🌋 NETHER VOLCANO RECALL</div>
+          <div id="volcanoRoundBadge" style="font-size: 10px; background: #ff2a00; border: 2px solid #ffffff; padding: 4px 8px; color: #fff;">ROUND 1/5</div>
+        </div>
+
+        <!-- Status Banner -->
+        <div id="volcanoStatusBanner" style="font-size: 11px; color: #ffcc00; text-align: center; min-height: 22px; margin-bottom: 10px; text-shadow: 1px 1px 0px #000;">
+          👀 MEMORIZE THE PATTERN!
+        </div>
+
+        <!-- Main Play Area: Grid + Lava Pressure Gauge -->
+        <div style="display: flex; gap: 16px; align-items: center; justify-content: center; width: 100%;">
+          <!-- Grid Container -->
+          <div style="width: 280px; height: 280px; background: #180d07; border: 4px solid #54311d; padding: 8px; display: flex; align-items: center; justify-content: center;">
+            <div id="volcanoGridBoard" style="display: grid; width: 100%; height: 100%; gap: 6px;"></div>
+          </div>
+
+          <!-- Vertical Lava Pressure Gauge -->
+          <div style="display: flex; flex-direction: column; align-items: center; gap: 6px;">
+            <span style="font-size: 8px; color: #ffcc00;">PRESSURE</span>
+            <div style="position: relative; width: 36px; height: 280px; background: #120906; border: 3px solid #54311d; display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden;">
+              <div id="volcanoLavaFill" style="width: 100%; height: 35%; background: linear-gradient(to top, #ff0000 0%, #ff7700 60%, #ffcc00 100%); box-shadow: 0 0 15px #ff2a00; transition: height 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);"></div>
+            </div>
+            <span id="volcanoLavaPct" style="font-size: 9px; color: #ffcc00;">35%</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Results View -->
+      <div id="volcanoResultsView" style="display: none; text-align: center; padding: 12px;">
+        <h2 style="font-size: 15px; color: #ffcc00; margin-bottom: 4px;">🏆 VOLCANO PACIFIED — NETHER CONQUERED!</h2>
+        <div style="font-size: 10px; color: #d1b4a3; margin-bottom: 16px;">5 Magma Recall Rounds Cleared • Token 4 & Carnival Portal Unlocked</div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; text-align: left;">
+          <div style="background: #1e120c; border: 1px solid #54311d; border-radius: 6px; padding: 10px 12px;">
+            <div style="font-size: 8px; color: #d1b4a3; text-transform: uppercase;">Rounds Cleared</div>
+            <div id="volcanoResRounds" style="font-size: 18px; color: #00e676; font-weight: bold; margin: 4px 0;">5 / 5</div>
+          </div>
+          <div style="background: #1e120c; border: 1px solid #54311d; border-radius: 6px; padding: 10px 12px;">
+            <div style="font-size: 8px; color: #d1b4a3; text-transform: uppercase;">Final Lava Pressure</div>
+            <div id="volcanoResPressure" style="font-size: 18px; color: #ffcc00; font-weight: bold; margin: 4px 0;">15%</div>
+          </div>
+        </div>
+
+        <div id="volcanoInterpText" style="text-align: left; background: #1e120c; border: 1px solid #54311d; border-radius: 6px; padding: 12px 14px; margin-bottom: 16px; font-size: 10px; line-height: 1.6; color: #ffffff;"></div>
+
+        <button class="action-btn" style="background: #16a34a; font-size: 11px; font-weight: bold; padding: 12px 22px;" onclick="MiniGames.finishVolcanoGame()">
+          📜 CLAIM TOKEN 4 (CELESTIAL IBIS) & UNSEAL PORTAL
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- GAME 8: PIXEL CANOPY JUMP (JUNGLE VINE SWINGING TIMING GAME) -->
+  <div id="canopyModal" class="modal-overlay" style="display: none;">
+    <div class="modal-dialog canopy-dialog" style="max-width: 820px; position: relative;">
+      <button class="modal-close-btn" onclick="closeAllModals()">✕</button>
+
+      <!-- Intro View -->
+      <div id="canopyIntroView" style="text-align: center; padding: 10px;">
+        <h2 style="font-size: 16px; color: #34d399; letter-spacing: 2px; margin-bottom: 6px;">🌴 PIXEL CANOPY JUMP 🐒 (GAME 8)</h2>
+        <div style="font-size: 10px; color: #93c5fd; margin-bottom: 16px;">JUNGLE TIMING & MOMENTUM CHALLENGE [Win Token 5 (Golden Lotus) & Unseal Jeep]</div>
+
+        <div style="text-align: left; background: #061e22; border: 2px solid #0f3d44; border-radius: 8px; padding: 14px 18px; margin-bottom: 18px; font-size: 11px; line-height: 1.8; color: #e2e8f0;">
+          • Cross <b>4 swaying jungle vines</b> to reach the finish platform.<br>
+          • Watch the bottom <b>timing needle</b> oscillate smoothly.<br>
+          • <b style="color:#fbbf24;">Tap / Click / [SPACE]</b> when the needle is inside the green <b>Sweet Spot</b>!<br>
+          • Clear the canopy to win <b>Token 5 (Golden Lotus)</b> and unseal the <b>Expedition Jeep</b>!
+        </div>
+
+        <button class="action-btn" style="background: #10b981; color: #ffffff; font-size: 12px; font-weight: bold; padding: 12px 28px; box-shadow: 0 4px 0 #047857;" onclick="MiniGames.startCanopyGameFlow()">
+          🐒 LEAP INTO CANOPY ▸ START
+        </button>
+      </div>
+
+      <!-- Game Running View -->
+      <div id="canopyGameView" style="display: none; width: 100%;">
+        <!-- Top HUD -->
+        <div style="display: flex; justify-content: space-between; align-items: center; background: rgba(7, 24, 28, 0.88); border: 1px solid rgba(52, 211, 153, 0.35); border-radius: 20px; padding: 6px 16px; margin-bottom: 10px;">
+          <div style="font-size: 11px; color: #34d399; font-weight: bold;" id="canopyStageLabel">START PLATFORM</div>
+          <div style="display: flex; gap: 8px;" id="canopyProgressDots">
+            <span id="cnode-0" style="width: 10px; height: 10px; border-radius: 50%; background: #fbbf24;"></span>
+            <span id="cnode-1" style="width: 10px; height: 10px; border-radius: 50%; background: rgba(255,255,255,0.2);"></span>
+            <span id="cnode-2" style="width: 10px; height: 10px; border-radius: 50%; background: rgba(255,255,255,0.2);"></span>
+            <span id="cnode-3" style="width: 10px; height: 10px; border-radius: 50%; background: rgba(255,255,255,0.2);"></span>
+            <span id="cnode-4" style="width: 10px; height: 10px; border-radius: 50%; background: rgba(255,255,255,0.2);"></span>
+            <span id="cnode-5" style="width: 10px; height: 10px; border-radius: 3px; background: rgba(251,191,36,0.3);"></span>
+          </div>
+        </div>
+
+        <!-- Feedback Banner -->
+        <div id="canopyFeedbackBanner" class="canopy-feedback-banner" style="color: #34d399;">READY TO LEAP!</div>
+
+        <!-- Canvas Container -->
+        <div style="width: 100%; height: 260px; background: #051419; border: 2px solid rgba(52, 211, 153, 0.3); border-radius: 8px; overflow: hidden; position: relative; cursor: pointer;" onclick="MiniGames.handleCanopyJumpClick()">
+          <canvas id="canopyMiniCanvas" width="760" height="260" style="width: 100%; height: 100%; image-rendering: pixelated;"></canvas>
+        </div>
+
+        <!-- Bottom Timing Gauge -->
+        <div style="margin-top: 10px; display: flex; flex-direction: column; align-items: center; gap: 4px;">
+          <div style="display: flex; justify-content: space-between; width: min(440px, 90%); font-size: 9px; color: #34d399; font-weight: bold;">
+            <span>TIMING GAUGE</span>
+            <span id="canopySpeedLabel" style="color: #94a3b8;">SPEED: CRUISE</span>
+          </div>
+          <div style="position: relative; width: min(440px, 90%); height: 22px; background: #030d0f; border: 1px solid rgba(52, 211, 153, 0.4); border-radius: 11px; overflow: hidden; box-shadow: inset 0 2px 6px rgba(0,0,0,0.9);">
+            <div id="canopySweetSpot" style="position: absolute; top: 0; height: 100%; background: linear-gradient(180deg, rgba(52, 211, 153, 0.6), rgba(16, 185, 129, 0.9)); border-left: 2px solid #a7f3d0; border-right: 2px solid #a7f3d0; left: 40%; width: 22%;"></div>
+            <div id="canopyNeedle" style="position: absolute; top: 0; width: 4px; height: 100%; background: #ffffff; box-shadow: 0 0 10px #ffffff, 0 0 15px #38bdf8; transform: translateX(-50%); left: 50%;"></div>
+          </div>
+          <div style="font-size: 9px; color: rgba(255,255,255,0.7); margin-top: 2px;">
+            PRESS <span style="background: rgba(255,255,255,0.2); padding: 1px 5px; border-radius: 3px; color: #fff;">SPACE</span> OR CLICK CANVAS TO JUMP
+          </div>
+        </div>
+      </div>
+
+      <!-- Results View -->
+      <div id="canopyResultsView" style="display: none; text-align: center; padding: 12px;">
+        <h2 style="font-size: 15px; color: #34d399; margin-bottom: 4px;">🏆 CANOPY CONQUERED!</h2>
+        <div style="font-size: 10px; color: #93c5fd; margin-bottom: 16px;">Vines Mastered • Token 5 & Expedition Jeep Unlocked!</div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; text-align: left;">
+          <div style="background: #061e22; border: 1px solid #0f3d44; border-radius: 6px; padding: 10px 12px;">
+            <div style="font-size: 8px; color: #94a3b8; text-transform: uppercase;">Clear Time</div>
+            <div id="canopyResTime" style="font-size: 18px; color: #fbbf24; font-weight: bold; margin: 4px 0;">-- s</div>
+          </div>
+          <div style="background: #061e22; border: 1px solid #0f3d44; border-radius: 6px; padding: 10px 12px;">
+            <div style="font-size: 8px; color: #94a3b8; text-transform: uppercase;">Perfect Accuracy</div>
+            <div id="canopyResPerfect" style="font-size: 18px; color: #34d399; font-weight: bold; margin: 4px 0;">-- %</div>
+          </div>
+        </div>
+
+        <div id="canopyInterpText" style="text-align: left; background: #061e22; border: 1px solid #0f3d44; border-radius: 6px; padding: 12px 14px; margin-bottom: 16px; font-size: 10px; line-height: 1.6; color: #ffffff;"></div>
+
+        <button class="action-btn" style="background: #16a34a; font-size: 11px; font-weight: bold; padding: 12px 22px;" onclick="MiniGames.finishCanopyGame()">
+          📜 CLAIM TOKEN 5 (GOLDEN LOTUS) & UNSEAL JEEP
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- GRAND FINALE: TABLET EXPLOSION & END CREDITS MODAL -->
+  <div id="finaleModal" class="modal-overlay" style="display: none;">
+    <div id="finaleContainer" class="modal-dialog finale-dialog" style="max-width: 680px; width: 95%; position: relative; text-align: center; padding: 24px;">
+      
+      <!-- Exploding Tablet Header -->
+      <div style="font-size: 56px; margin-bottom: 8px; filter: drop-shadow(0 0 20px #ffd700);">
+        📜✨💥
+      </div>
+      
+      <div style="font-size: 20px; font-family: 'Press Start 2P', monospace; color: #ffd700; text-shadow: 3px 3px 0px #b45309, 5px 5px 0px #000; margin-bottom: 8px; line-height: 1.4;">
+        ★ GAME OVER & CONGRATULATIONS ★
+      </div>
+
+      <div style="font-size: 11px; color: #fef08a; margin-bottom: 16px; line-height: 1.6;">
+        All 5 Sacred Sun Tokens have converged into the Egyptian Golden Tablet!<br>
+        <span style="color: #6ee7b7; font-weight: bold;">You have conquered all 5 Biomes & successfully completed the Carnival Quest!</span>
+      </div>
+
+      <!-- Developer Credits Roll Box -->
+      <div class="credits-roll-container" style="background: rgba(10, 4, 3, 0.92); border: 3px solid #ffd700; border-radius: 12px; padding: 18px 24px; margin-bottom: 18px; box-shadow: 0 0 25px rgba(255, 215, 0, 0.4);">
+        <div style="font-size: 11px; color: #fbbf24; text-transform: uppercase; margin-bottom: 14px; font-weight: bold; letter-spacing: 2px;">
+          — 🌟 DEVELOPMENT TEAM 🌟 —
+        </div>
+        
+        <div class="dev-name-card" style="font-size: 14px; color: #ffffff; margin: 12px 0; text-shadow: 2px 2px 0px #b45309;">👑 Karthikeyan Manikandan</div>
+        <div class="dev-name-card" style="font-size: 14px; color: #ffffff; margin: 12px 0; text-shadow: 2px 2px 0px #b45309;">🌟 Prathyush P</div>
+        <div class="dev-name-card" style="font-size: 14px; color: #ffffff; margin: 12px 0; text-shadow: 2px 2px 0px #b45309;">⚡ Amrit Sainath</div>
+        <div class="dev-name-card" style="font-size: 14px; color: #ffffff; margin: 12px 0; text-shadow: 2px 2px 0px #b45309;">🚀 Prajith</div>
+
+        <div style="margin-top: 16px; font-size: 10px; color: #94a3b8; line-height: 1.6; border-top: 1px dashed rgba(255,215,0,0.3); padding-top: 12px;">
+          Autism Screening & Cognitive Play Platform • Multi-Biome Pre-Assessment Support System
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div style="display: flex; justify-content: center; gap: 14px; margin-top: 12px; flex-wrap: wrap;">
+        <button class="menu-btn menu-btn-primary" style="font-size: 12px; padding: 14px 26px; background: #16a34a; border-color: #22c55e; box-shadow: 0 0 15px rgba(34, 197, 94, 0.6);" onclick="returnToMainMenu()">
+          <span>🏠</span> <span>RETURN TO MAIN LOBBY</span>
+        </button>
+        <button class="menu-btn" style="font-size: 11px; padding: 14px 20px; background: #b45309; border-color: #fbbf24;" onclick="closeAllModals()">
+          <span>🌍</span> <span>FREE ROAM</span>
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- GAME 4: MADAME SIMON'S MIRROR MANOR WITH LIVE WEBCAM & PORTRAIT -->
+  <div id="simonModal" class="modal-overlay">
+    <div id="simonModalContainer" class="modal-dialog simon-dialog" style="max-width: 680px; position: relative;">
+      <button class="modal-close-btn" onclick="closeAllModals()">✕</button>
+      <h2 class="modal-title">🪞 MADAME SIMON'S MIRROR MANOR 🎭 (GAME 4)</h2>
+      <div class="modal-desc">Mirror Madame Simon's actions! Beware the sudden <b>Evil Curse switch</b>. Measures <b>Motor Imitation & Inhibitory Control</b>. [Win Token 1]</div>
+
+      <div style="display: flex; justify-content: space-between; font-size: 11px; margin-bottom: 8px; font-weight: bold;">
+        <div id="simonProgressDisplay" style="color: #78350f;">Trial 0 of 6</div>
+        <div>Score: <b id="simonScoreDisplay" style="color: #16a34a;">0</b> ★</div>
+      </div>
+
+      <!-- Current Rule Banner -->
+      <div id="simonRuleBanner" class="simon-rule-banner normal">⭐ <b>NORMAL MODE: MIRROR MADAME SIMON'S ACTIONS</b> ⭐</div>
+
+      <!-- Top Section: Character Portrait & Speech Bubble -->
+      <div class="simon-stage-row">
+        <div class="simon-portrait-frame">
+          <canvas id="simonPortraitCanvas" width="160" height="160"></canvas>
+        </div>
+
+        <div class="simon-dialogue-col">
+          <div class="simon-speech-bubble">
+            <div id="simonDialogue">Greetings! I am Madame Simon. Watch me and mirror my movements carefully!</div>
+          </div>
+
+          <div id="simonTargetPrompt" class="simon-prompt-box">
+            👋 Click 'START GAME' or perform movements in front of camera!
+          </div>
+
+          <!-- Stability Hold Gauge -->
+          <div class="simon-gauge-container">
+            <div style="display: flex; justify-content: space-between; font-size: 9px; margin-bottom: 3px; color: #451a03;">
+              <span>Pose Hold Stability:</span>
+              <span>Hold steady</span>
+            </div>
+            <div class="simon-gauge-track">
+              <div id="simonHoldGauge" class="simon-gauge-fill" style="width: 0%;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Section: Live Camera Viewport & HUD -->
+      <div class="simon-camera-box">
+        <video id="simonWebcam" style="display: none;" playsinline muted></video>
+        <canvas id="simonCameraCanvas" width="320" height="150" class="simon-cam-canvas"></canvas>
+        <div id="simonCamNotice" class="simon-cam-status">🟢 Live Camera Pose Tracking Active (Mirrored View | YCbCr Optical Sensor)</div>
+      </div>
+
+      <!-- Interactive Controls: Start / Manual Assist Buttons -->
+      <div style="display: flex; justify-content: center; gap: 8px; margin-top: 10px; flex-wrap: wrap;">
+        <button id="simonStartBtn" class="action-btn" style="background:#16a34a; font-size: 12px; padding: 10px 20px;" onclick="MiniGames.startSimonGameFlow()">▶️ START SIMON SAYS</button>
+        
+        <div id="simonActionControls" style="display: none; gap: 8px; flex-wrap: wrap; justify-content: center;">
+          <button class="action-btn" style="background:#0284c7; font-size: 11px;" onclick="MiniGames.handleSimonAction('left')">✋ Raise Left Hand [1]</button>
+          <button class="action-btn" style="background:#0284c7; font-size: 11px;" onclick="MiniGames.handleSimonAction('right')">🤚 Raise Right Hand [2]</button>
+          <button class="action-btn" style="background:#7c3aed; font-size: 11px;" onclick="MiniGames.handleSimonAction('both')">🙌 Both Hands Up [3]</button>
+          <button class="action-btn" style="background:#475569; font-size: 11px;" onclick="MiniGames.handleSimonAction('none')">🧘 Hands Down [4]</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GAME 1: BALLOON DARTS MODAL -->
+  <div id="balloonModal" class="modal-overlay">
+    <div class="modal-dialog" style="max-width: 620px;">
+      <button class="modal-close-btn" onclick="closeAllModals()">✕</button>
+      <h2 class="modal-title">🎈 BALLOON POP DARTS 🎯 (GAME 1)</h2>
+      <div class="modal-desc">Click to aim and throw darts at balloons! Measures <b>Visual-Motor Reaction Time & Aim Precision</b>. [Logged to Table 1]</div>
+      
+      <div style="display: flex; justify-content: space-around; font-size: 12px; margin-bottom: 10px;">
+        <div>Darts Left: <b id="dartsCountDisplay" style="color:#ef4444;">3</b></div>
+        <div>Score: <b id="dartScoreDisplay" style="color:#22c55e;">0</b> ★</div>
+      </div>
+
+      <div class="minigame-canvas-box">
+        <canvas id="balloonCanvas" width="580" height="280" onclick="MiniGames.throwDartAt(event, window.game.player)"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- GAME 2: SHAPE-TO-COLOR TASK SWITCHING MODAL -->
+  <div id="switchModal" class="modal-overlay">
+    <div class="modal-dialog" style="max-width: 620px;">
+      <button class="modal-close-btn" onclick="closeAllModals()">✕</button>
+      <h2 class="modal-title">🔄 SHAPE & COLOR TASK SWITCH (GAME 2)</h2>
+      <div class="modal-desc">Follow the sorting rule! The rule will switch midway. Measures <b>Cognitive Flexibility & Perseveration</b>. [Logged to Table 2]</div>
+      
+      <div id="switchProgressDisplay" style="font-size: 11px; margin-bottom: 8px; color:#78350f;">Card 1 of 10</div>
+      <div id="switchRuleBanner" class="switch-rule-banner">⭐ CURRENT RULE: <b>SORT BY SHAPE</b> ⭐</div>
+
+      <div id="activeCardDisplay" class="active-card-box">🔴 Circle</div>
+
+      <div id="switchBinsContainer" class="switch-bins-grid"></div>
+    </div>
+  </div>
+
+  <!-- GAME 3: TOWER OF HANOI MODAL -->
+  <div id="hanoiModal" class="modal-overlay">
+    <div class="modal-dialog" style="max-width: 620px;">
+      <button class="modal-close-btn" onclick="closeAllModals()">✕</button>
+      <h2 class="modal-title">🏛️ TOWER OF HANOI (GAME 3)</h2>
+      <div class="modal-desc">Move all 3 discs to Peg 3! Measures <b>Executive Planning & Problem Solving</b>. [Logged to Table 3]</div>
+      
+      <div style="display: flex; justify-content: space-around; font-size: 11px; margin-bottom: 8px;">
+        <div>Moves: <b id="hanoiMoveCount" style="color:#0284c7;">0 (Optimal: 7)</b></div>
+        <div id="hanoiStatus" style="color:#78350f; font-size: 10px;">Click Peg 1 to pick up disc.</div>
+      </div>
+
+      <div class="hanoi-board">
+        <div id="hanoiPeg0" class="hanoi-peg-col" onclick="MiniGames.handleHanoiPegClick(0)"></div>
+        <div id="hanoiPeg1" class="hanoi-peg-col" onclick="MiniGames.handleHanoiPegClick(1)"></div>
+        <div id="hanoiPeg2" class="hanoi-peg-col" onclick="MiniGames.handleHanoiPegClick(2)"></div>
+      </div>
+
+      <div style="display: flex; justify-content: center; gap: 10px;">
+        <button class="action-btn" style="background:#5c2f0a; font-size: 10px;" onclick="MiniGames.openHanoiGame(window.game.player)">🔄 Reset Puzzle</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PRIZE SHOP MODAL -->
+  <div id="prizeModal" class="modal-overlay">
+    <div class="modal-dialog" style="max-width: 580px;">
+      <button class="modal-close-btn" onclick="closeAllModals()">✕</button>
+      <h2 class="modal-title">🎁 FESTIVAL PRIZE BOOTH 🌟</h2>
+      <div class="modal-desc">Spend your hard-earned Star Tokens on exclusive hats, sparklers, and carnival souvenirs!</div>
+
+      <div id="prizeGrid" class="prize-grid"></div>
+    </div>
+  </div>
+
+  <!-- PARTICIPANT PROFILE MODAL -->
+  <div id="participantModal" class="modal-overlay" style="display: none;">
+    <div class="modal-dialog" style="max-width: 520px;">
+      <button class="modal-close-btn" onclick="closeAllModals()">✕</button>
+      <h2 class="modal-title">👤 PARTICIPANT PROFILE</h2>
+      <div class="modal-desc">Enter participant details for observational telemetry tracking.</div>
+      
+      <div style="display: flex; flex-direction: column; gap: 12px; margin: 16px 0; text-align: left;">
+        <div>
+          <label style="font-size: 10px; display: block; margin-bottom: 5px;">👤 Participant Name / ID:</label>
+          <input type="text" id="inputPlayerName" class="hud-btn" style="width: 100%; background:#fff; color:#1e1005; padding: 10px; font-size: 13px;" placeholder="Enter name (e.g. Aarav, Maya)" value="Aarav" />
+        </div>
+        
+        <div style="display: flex; gap: 14px;">
+          <div style="flex: 1;">
+            <label style="font-size: 10px; display: block; margin-bottom: 5px;">🎂 Age:</label>
+            <input type="number" id="inputPlayerAge" class="hud-btn" style="width: 100%; background:#fff; color:#1e1005; padding: 10px; font-size: 13px;" value="8" min="3" max="18" />
+          </div>
+
+          <div style="flex: 1;">
+            <label style="font-size: 10px; display: block; margin-bottom: 5px;">⚧ Gender:</label>
+            <select id="inputPlayerGender" class="hud-btn" style="width: 100%; background:#fff; color:#1e1005; padding: 10px; font-size: 13px;">
+              <option value="Boy">Boy</option>
+              <option value="Girl">Girl</option>
+              <option value="Other">Other / Non-binary</option>
+              <option value="Prefer not to say">Prefer not to say</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div style="display: flex; justify-content: center; gap: 12px; margin-top: 18px;">
+        <button class="action-btn" style="background:#16a34a; font-size: 13px;" onclick="submitParticipantLogin()">💾 Save & Continue</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PLAYER PERSONAL STATS / PASSPORT MODAL -->
+  <div id="playerStatsModal" class="modal-overlay" style="display: none;">
+    <div class="modal-dialog" style="max-width: 540px;">
+      <button class="modal-close-btn" onclick="closeAllModals()">✕</button>
+      <h2 class="modal-title">📊 CARNIVAL PASSPORT & STATS</h2>
+      <div class="modal-desc">Your personal gameplay achievements and festival performance!</div>
+
+      <div class="stats-card-grid">
+        <div class="stats-badge-item">
+          <div class="stats-label">🌟 STAR TOKENS</div>
+          <div class="stats-val" id="statsTokens">50 ★</div>
+        </div>
+        <div class="stats-badge-item">
+          <div class="stats-label">🎯 DARTS BEST SCORE</div>
+          <div class="stats-val" id="statsDarts">-- pts</div>
+        </div>
+        <div class="stats-badge-item">
+          <div class="stats-label">🔄 TASK SWITCH ACCURACY</div>
+          <div class="stats-val" id="statsSwitch">-- %</div>
+        </div>
+        <div class="stats-badge-item">
+          <div class="stats-label">🏛️ HANOI BEST MOVES</div>
+          <div class="stats-val" id="statsHanoi">-- moves</div>
+        </div>
+      </div>
+
+      <button class="action-btn" style="background:#16a34a;" onclick="closeAllModals()">✓ Close Passport</button>
+    </div>
+  </div>
+
+  <!-- ADMIN LOGIN MODAL (SECURE GATEWAY) -->
+  <div id="adminLoginModal" class="modal-overlay" style="display: none;">
+    <div class="modal-dialog" style="max-width: 460px;">
+      <button class="modal-close-btn" onclick="closeAllModals()">✕</button>
+      <h2 class="modal-title">🔐 CLINICIAN & ADMIN LOGIN</h2>
+      <div class="modal-desc">Enter admin credentials to access live multi-user telemetry records and CSV export.</div>
+      
+      <div style="display: flex; flex-direction: column; gap: 12px; margin: 16px 0; text-align: left;">
+        <div>
+          <label style="font-size: 10px; display: block; margin-bottom: 4px;">Username:</label>
+          <input type="text" id="adminUsername" class="hud-btn" style="width: 100%; background:#fff; color:#1e1005; padding: 10px; font-size: 12px;" value="admin" />
+        </div>
+        <div>
+          <label style="font-size: 10px; display: block; margin-bottom: 4px;">Password:</label>
+          <input type="password" id="adminPassword" class="hud-btn" style="width: 100%; background:#fff; color:#1e1005; padding: 10px; font-size: 12px;" value="carnival123" />
+        </div>
+        <div id="adminLoginError" style="font-size: 10px; color:#dc2626; display:none;">Invalid admin credentials.</div>
+        <div style="font-size: 9px; color:#78350f;">Default Clinician Login: <b>admin / carnival123</b></div>
+      </div>
+
+      <div style="display: flex; justify-content: center; gap: 10px;">
+        <button class="action-btn" style="background:#16a34a;" onclick="submitAdminLogin()">🔓 Open Dashboard</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Engine Initializer -->
+  <script src="js/main.js"></script>
+
+  <!-- Clean UI State & Menu Controller Scripts -->
+  <script>
+    function closeAllModals() {
+      document.querySelectorAll('.modal-overlay').forEach(m => m.style.display = 'none');
+      if (window.MiniGames) {
+        window.MiniGames.closeAllModals();
+      }
+    }
+
+    function enterSpaceshipInterior() {
+      closeAllModals();
+      if (window.game) {
+        window.game.enterSpaceshipInterior();
+      }
+    }
+
+    async function handleMenuPlay() {
+      closeAllModals();
+      document.getElementById('mainMenuScreen').style.display = 'none';
+      document.getElementById('gameplayContainer').style.display = 'flex';
+
+      // Ensure participant is logged in with server
+      if (window.Telemetry) {
+        const pName = (window.Telemetry.currentUser && window.Telemetry.currentUser.name) ? window.Telemetry.currentUser.name : 'Aarav';
+        const pAge = (window.Telemetry.currentUser && window.Telemetry.currentUser.age) ? window.Telemetry.currentUser.age : 8;
+        const pGender = (window.Telemetry.currentUser && window.Telemetry.currentUser.gender) ? window.Telemetry.currentUser.gender : 'Boy';
+        await window.Telemetry.loginParticipant(pName, pAge, pGender);
+      }
+
+      if (window.UI) {
+        window.UI.updateHUD();
+      }
+
+      if (window.sound) {
+        window.sound.init();
+        window.sound.startMusic();
+      }
+
+      // Automatically trigger Elder Khonsu opening quest message & tablet
+      setTimeout(() => {
+        if (window.game) {
+          window.game.openArchaeologistDialogue();
+        }
+      }, 200);
+    }
+
+    function returnToMainMenu() {
+      closeAllModals();
+      document.getElementById('gameplayContainer').style.display = 'none';
+      document.getElementById('mainMenuScreen').style.display = 'flex';
+
+      if (window.game) {
+        window.game.isCutscene = false;
+        window.game.cutscenePhase = 'idle';
+        window.game.world.switchBiome('carnival');
+        window.game.player.x = 180;
+        window.game.player.y = 475;
+        window.game.player.vx = 0;
+        window.game.player.vy = 0;
+      }
+      if (window.UI) {
+        window.UI.updateHUD();
+      }
+    }
+
+    function openParticipantModal() {
+      closeAllModals();
+      document.getElementById('participantModal').style.display = 'flex';
+    }
+
+    async function submitParticipantLogin() {
+      const name = document.getElementById('inputPlayerName').value.trim() || 'Aarav';
+      const age = parseInt(document.getElementById('inputPlayerAge').value) || 8;
+      const gender = document.getElementById('inputPlayerGender').value || 'Boy';
+
+      if (window.Telemetry) {
+        await window.Telemetry.loginParticipant(name, age, gender);
+      }
+
+      document.getElementById('playerNameDisplay').textContent = `${name} (Age ${age})`;
+      document.getElementById('menuPlayerName').textContent = name;
+      closeAllModals();
+      if (window.UI) window.UI.showToast(`Saved profile for ${name}!`);
+    }
+
+    async function openPlayerStatsModal() {
+      closeAllModals();
+      document.getElementById('playerStatsModal').style.display = 'flex';
+      const user = window.Telemetry ? window.Telemetry.currentUser : null;
+      if (user && user.id) {
+        document.getElementById('statsTokens').textContent = `${window.game ? window.game.player.starTokens : 50} ★`;
+        try {
+          const resp = await fetch(`/api/player/stats/${user.id}`);
+          const json = await resp.json();
+          if (json.success && json.stats) {
+            const s = json.stats;
+            document.getElementById('statsDarts').textContent = s.darts.best_score ? `${s.darts.best_score} pts` : '--';
+            document.getElementById('statsSwitch').textContent = s.switch.avg_post_acc ? `${Math.round(s.switch.avg_post_acc)}%` : '--';
+            document.getElementById('statsHanoi').textContent = s.hanoi.best_moves ? `${s.hanoi.best_moves} moves` : '--';
+          }
+        } catch (e) {}
+      }
+    }
+
+    function openAdminLoginModal() {
+      closeAllModals();
+      document.getElementById('adminLoginModal').style.display = 'flex';
+    }
+
+    async function submitAdminLogin() {
+      const u = document.getElementById('adminUsername').value.trim();
+      const p = document.getElementById('adminPassword').value.trim();
+      const errEl = document.getElementById('adminLoginError');
+      errEl.style.display = 'none';
+
+      try {
+        const resp = await fetch('/api/auth/admin_login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username: u, password: p })
+        });
+        const res = await resp.json();
+        if (res.success && res.token) {
+          sessionStorage.setItem('stardew_admin_token', res.token);
+          window.location.href = 'admin.html';
+        } else {
+          errEl.textContent = res.error || "Invalid admin credentials (Default: admin / carnival123)";
+          errEl.style.display = 'block';
+        }
+      } catch (e) {
+        errEl.textContent = "Server connection error.";
+        errEl.style.display = 'block';
+      }
+    }
+
+    function toggleMute() {
+      if (!window.sound) return;
+      const isMuted = window.sound.toggleMute();
+      document.getElementById('soundToggleBtn').textContent = isMuted ? '🔇 Sound' : '🔊 Sound';
+    }
+
+    function toggleMusic() {
+      if (!window.sound) return;
+      window.sound.init();
+      if (window.sound.musicPlaying) {
+        window.sound.stopMusic();
+        const b1 = document.getElementById('musicToggleBtn');
+        if (b1) b1.textContent = '🎵 Music: OFF';
+        const i1 = document.getElementById('menuMusicIcon');
+        if (i1) i1.textContent = '🔇';
+        const t1 = document.getElementById('menuMusicText');
+        if (t1) t1.textContent = 'TOGGLE MUSIC (OFF)';
+      } else {
+        window.sound.startMusic();
+        const b1 = document.getElementById('musicToggleBtn');
+        if (b1) b1.textContent = '🎵 Music: ON';
+        const i1 = document.getElementById('menuMusicIcon');
+        if (i1) i1.textContent = '🎵';
+        const t1 = document.getElementById('menuMusicText');
+        if (t1) t1.textContent = 'TOGGLE MUSIC (ON)';
+      }
+    }
+  </script>
+</body>
+</html>
